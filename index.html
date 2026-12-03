@@ -104,14 +104,66 @@ details summary{cursor:pointer;font-weight:800;color:var(--xr);min-height:32px}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .combo{color:var(--gold);font-family:Bungee;font-size:14px}
 @media(max-width:600px){.hero{grid-template-columns:1fr}.mascot{max-width:190px;order:-1}.opts.cats{grid-template-columns:1fr 1fr}.opts.two{grid-template-columns:1fr}.top .logo span{display:none}}
+
+.nav{display:flex;gap:6px}.nav button{min-height:38px;padding:6px 12px;background:none;border:1px solid rgba(168,162,148,.35);font-size:14px}
+.nav button.on{background:var(--xr);color:#14161b;border-color:var(--xr)}
+.who{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:999px;padding:4px 12px 4px 4px;min-height:40px;font-size:14px}
+.who svg{flex:none}
+.login{max-width:640px;margin:0 auto}
+.lbl{font-weight:800;margin:16px 0 8px;display:block}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid rgba(168,162,148,.35);background:var(--panel2);color:var(--ink)}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--xr);outline-offset:1px}
+textarea{min-height:76px;resize:vertical}
+.avs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.av{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--panel2);border:3px solid transparent;padding:12px 8px;font-size:14px}
+.av.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel2))}
+.profs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.prof{display:flex;align-items:center;gap:10px;text-align:left;background:var(--panel2)}
+.prof small{display:block;color:var(--mute);font-weight:600}
+.err{color:var(--red);font-weight:800;min-height:1.4em;margin:10px 0 0}
+.note{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{min-height:38px;padding:6px 14px;border-radius:999px;background:var(--panel2);font-size:14px}
+.chip.on{background:var(--gold);color:#1d1f24}
+.vtools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.vtools input[type=text]{flex:1 1 220px;width:auto}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--xr)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.fc{display:flex;flex-direction:column;gap:6px}
+.fcb{padding:0;background:none;min-height:0;perspective:900px;border-radius:18px;text-align:left}
+.fi{position:relative;height:200px;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip .fi{transform:rotateY(180deg)}
+.ff{position:absolute;inset:0;border-radius:18px;padding:14px 16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;overflow:hidden}
+.front{background:var(--panel);border:2px solid rgba(239,230,210,.08);justify-content:center;align-items:center;text-align:center}
+.front b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(20px,2.6vw,25px);line-height:1.15;word-break:break-word}
+.front small{color:var(--mute);font-weight:600;margin-top:10px;font-size:13px}
+.back{background:linear-gradient(160deg,color-mix(in srgb,var(--xr) 22%,var(--panel)),var(--panel));transform:rotateY(180deg);gap:8px}
+.back .mm{font-weight:800;font-size:16px;margin:0}
+.back .ee{font-size:14px;line-height:1.45;margin:0;color:var(--ink);overflow:auto}
+.back .ee b{color:var(--gold)}
+.cat{font-size:11px;font-weight:800;letter-spacing:.3px;color:var(--xr);position:absolute;top:10px;left:14px}
+.back .cat{position:static}
+.fc.known .front{border-color:var(--ok)}
+.fc.known .front:after{content:"✓ já sei";position:absolute;top:10px;right:14px;font-size:12px;font-weight:800;color:var(--ok)}
+.fca{display:flex;gap:6px}.fca button{flex:1;min-height:36px;padding:4px 8px;font-size:13px}
+.fca .kn.on{background:var(--ok);color:#14161b}
+.newc{background:var(--panel2);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.newc .lbl{margin-top:8px}
+.count{font-weight:800}
+.empty{color:var(--mute);padding:20px 0}
+@media(max-width:600px){.nav button{padding:6px 9px}.who span{display:none}.avs{grid-template-columns:repeat(2,minmax(0,1fr))}#starsTop{display:none}}
+@media(prefers-reduced-motion:reduce){.fi{transition:none}}
 </style>
 </head>
 <body>
-<header class="top">
+<header class="top" id="top">
   <button class="logo" id="home" aria-label="Voltar ao mapa"><svg width="30" height="30" viewBox="0 0 200 200"><use href="#skull"/></svg><span>Rumo ao TEAP</span></button>
+  <nav class="nav" id="nav"><button id="navMap">Mapa</button><button id="navVoc">Vocabulário</button></nav>
   <div class="sp"></div>
-  <div class="pill">XP <b id="xp">0</b></div>
+  <div class="pill" id="xpPill">XP <b id="xp">0</b></div>
   <div class="pill" id="starsTop">★ 0/15</div>
+  <button class="who" id="who" aria-label="Trocar aluno"></button>
 </header>
 <main id="app"><p>Carregando o laboratório…</p></main>
 
@@ -231,27 +283,135 @@ const PHASES=[
 {id:"f4",n:"Sala 4",t:"Autópsia das Alternativas",d:"Correta ou armadilha? Diagnostique cada alternativa.",tip:"Seção 2.7 da apostila"},
 {id:"f5",n:"Prova final",t:"O Esqueleto do TEAP",d:"Mini-simulado: 1 texto, 10 questões, 25 minutos.",tip:"Capítulos 4 e 6 da apostila",boss:1}];
 
+const VOCAB=[
+["study","estudo","A recent study investigated the effects of sleep on memory.","Pesquisa"],
+["sample","amostra","Researchers collected blood samples from 500 volunteers.","Pesquisa"],
+["data","dados","The data were analyzed by an independent team.","Pesquisa"],
+["evidence","evidência, provas","There is strong evidence that smoking causes lung cancer.","Pesquisa"],
+["findings","resultados, descobertas","The findings suggest that exercise reduces stress.","Pesquisa"],
+["clinical trial","ensaio clínico","The new drug is being tested in a clinical trial.","Pesquisa"],
+["outcome","desfecho, resultado","The main outcome of the study was the number of falls.","Pesquisa"],
+["follow-up","acompanhamento","Patients were seen again after a six-month follow-up.","Pesquisa"],
+["cohort","coorte (grupo acompanhado ao longo do tempo)","The cohort included 2,000 children born in 2010.","Pesquisa"],
+["control group","grupo controle","The control group received a placebo.","Pesquisa"],
+["survey","pesquisa por questionário","A survey of 1,200 patients showed high satisfaction.","Pesquisa"],
+["rate","taxa, índice","The death rate fell after the vaccination campaign.","Pesquisa"],
+["side effect","efeito colateral","Headache is a common side effect of this medicine.","Pesquisa"],
+["bias","viés","Small samples can introduce bias into the results.","Pesquisa"],
+["approach","abordagem","Doctors are testing a more personalized approach.","Pesquisa"],
+["issue","questão, problema","Loneliness has become a public health issue.","Pesquisa"],
+["concern","preocupação","Long-term safety is another concern.","Pesquisa"],
+["hypothesis","hipótese","The results supported the researchers' hypothesis.","Pesquisa"],
+["conduct","realizar, conduzir","The team conducted a study in three hospitals.","Verbos de pesquisa"],
+["assess","avaliar","Doctors assessed the patients' quality of life.","Verbos de pesquisa"],
+["measure","medir","Nurses measured blood pressure every morning.","Verbos de pesquisa"],
+["analyze","analisar","Scientists analyzed data from 40 countries.","Verbos de pesquisa"],
+["identify","identificar","The test can identify the virus in minutes.","Verbos de pesquisa"],
+["determine","determinar","More research is needed to determine the cause.","Verbos de pesquisa"],
+["demonstrate","demonstrar","The trial demonstrated that the vaccine is safe.","Verbos de pesquisa"],
+["suggest","sugerir, indicar (com cautela)","The findings suggest that vitamin D may help.","Verbos de pesquisa"],
+["indicate","indicar","Surveys indicate that young people feel lonely.","Verbos de pesquisa"],
+["report","relatar","Many participants reported side effects.","Verbos de pesquisa"],
+["increase","aumentar","The risk increases with age.","Verbos de pesquisa"],
+["decline","diminuir, cair","The number of remote consultations declined.","Verbos de pesquisa"],
+["enhance","melhorar, aumentar","Exercise can enhance concentration.","Verbos de pesquisa"],
+["prevent","prevenir, impedir","Hand washing prevents many infections.","Verbos de pesquisa"],
+["trigger","desencadear","Stress can trigger an asthma attack.","Verbos de pesquisa"],
+["require","exigir, precisar de","The treatment requires refrigeration.","Verbos de pesquisa"],
+["rely on","depender de, confiar em","Physicians rely on summaries of research.","Verbos de pesquisa"],
+["tackle","enfrentar, lidar com","Governments must tackle antibiotic resistance.","Verbos de pesquisa"],
+["attribute to","atribuir a","Experts attribute the change to the new tax.","Verbos de pesquisa"],
+["disease","doença","Malaria is a disease transmitted by mosquitoes.","Saúde e corpo"],
+["injury","lesão, ferimento","He suffered a serious knee injury.","Saúde e corpo"],
+["wound","ferida","The nurse cleaned the wound carefully.","Saúde e corpo"],
+["symptom","sintoma","Fever is the main symptom of the infection.","Saúde e corpo"],
+["diagnosis","diagnóstico","An early diagnosis improves the chances of cure.","Saúde e corpo"],
+["treatment","tratamento","There is no specific treatment for the virus.","Saúde e corpo"],
+["prescription","receita médica","Antibiotics should not be sold without a prescription.","Saúde e corpo"],
+["chronic","crônico","Diabetes is a chronic condition.","Saúde e corpo"],
+["acute","agudo","She was admitted with acute pain.","Saúde e corpo"],
+["mild","leve","Most patients had mild symptoms.","Saúde e corpo"],
+["severe","grave","Severe cases need hospital care.","Saúde e corpo"],
+["stroke","AVC, derrame","High blood pressure increases the risk of stroke.","Saúde e corpo"],
+["heart attack","infarto","He had a heart attack at the age of fifty.","Saúde e corpo"],
+["blood pressure","pressão arterial","Salt can raise blood pressure.","Saúde e corpo"],
+["outbreak","surto","The city reported an outbreak of dengue.","Saúde e corpo"],
+["spread","propagação; espalhar-se","The virus spread quickly in schools.","Saúde e corpo"],
+["antibody","anticorpo","Vaccines help the body produce antibodies.","Saúde e corpo"],
+["ward","enfermaria","The patient was moved to a general ward.","Saúde e corpo"],
+["admission","internação","Hospital admissions increased during the heat wave.","Saúde e corpo"],
+["discharge","alta hospitalar","She was discharged after three days.","Saúde e corpo"],
+["life expectancy","expectativa de vida","Life expectancy has risen in most countries.","Saúde e corpo"],
+["kidney","rim","Some snakebites cause kidney damage.","Saúde e corpo"],
+["liver","fígado","The liver can regenerate after an injury.","Saúde e corpo"],
+["however","porém, no entanto (contraste)","The drug is effective. However, it is expensive.","Conectivos"],
+["therefore","portanto (consequência)","The sample was small; therefore, the results are limited.","Conectivos"],
+["although","embora (contraste)","Although the drug was approved, its effects remain unclear.","Conectivos"],
+["whereas","enquanto, ao passo que (contraste)","Type 1 is autoimmune, whereas type 2 is linked to obesity.","Conectivos"],
+["moreover","além disso (adição)","The test is cheap. Moreover, it is fast.","Conectivos"],
+["thus","assim, portanto (consequência)","The gel is faster to use; thus, compliance improved.","Conectivos"],
+["despite","apesar de (contraste)","Despite these advances, many obstacles remain.","Conectivos"],
+["due to","devido a (causa)","Many deaths were due to the heat wave.","Conectivos"],
+["unless","a menos que (condição)","The infection will spread unless it is treated.","Conectivos"],
+["conversely","inversamente, por outro lado","Large studies are reliable; conversely, small ones are uncertain.","Conectivos"],
+["actually","na verdade (não é “atualmente”)","Actually, the results were different from what we expected.","Falsos amigos"],
+["pretend","fingir (não é “pretender”)","He pretended to be sick to miss the test.","Falsos amigos"],
+["parents","pais (não é “parentes”)","Children whose parents smoke are more likely to have asthma.","Falsos amigos"],
+["realize","perceber (não é “realizar”)","She realized that she had made a mistake.","Falsos amigos"],
+["assist","ajudar (não é “assistir”)","Nurses assist doctors during surgery.","Falsos amigos"],
+["compliance","adesão, cumprimento (de regras)","Compliance with hand hygiene is still low.","Falsos amigos"],
+["appointment","consulta, compromisso","She has a follow-up appointment next week.","Falsos amigos"],
+["eventually","finalmente, com o tempo","The patient eventually recovered.","Falsos amigos"],
+["sensible","sensato (não é “sensível”)","Reducing salt is a sensible decision.","Falsos amigos"],
+["prejudice","preconceito (não é “prejuízo”)","Patients with HIV still face prejudice.","Falsos amigos"],
+["carry out","realizar","The team carried out a survey in 2024.","Phrasal verbs"],
+["point out","apontar, observar","The authors point out that the sample was small.","Phrasal verbs"],
+["rule out","descartar","Doctors ruled out a bacterial infection.","Phrasal verbs"],
+["set up","criar, estabelecer","The country set up a new vaccination program.","Phrasal verbs"],
+["account for","representar (uma parte); explicar","Children account for 30% of the cases.","Phrasal verbs"],
+["lead to","levar a, causar","Poor sleep can lead to health problems.","Phrasal verbs"],
+["give rise to","dar origem a","The mutation gives rise to the disease.","Phrasal verbs"],
+["cope with","lidar com","Patients learn to cope with chronic pain.","Phrasal verbs"],
+["keep up with","acompanhar (manter-se atualizado)","Doctors cannot keep up with every new study.","Phrasal verbs"],
+["take place","acontecer, ocorrer","The study took place in five Brazilian cities.","Phrasal verbs"]];
+
+const AV=[
+{id:"enf",n:"Enfermeira",eye:"#5fd6c8",acc:'<path d="M40 60c10-30 40-44 60-44s48 12 58 40l-14 4c-8-20-26-30-44-30s-38 10-46 34z" fill="#e5483f"/><rect x="92" y="22" width="16" height="16" rx="3" fill="#fff"/><rect x="98" y="25" width="4" height="10" fill="#e5483f"/><rect x="95" y="28" width="10" height="4" fill="#e5483f"/>'},
+{id:"cir",n:"Cirurgião",eye:"#f2c14e",acc:'<path d="M30 74c2-40 32-62 70-62s68 22 70 62c-20-12-44-18-70-18s-50 6-70 18z" fill="#2f9e8f"/><path d="M38 128h124l-8 32c-2 9-9 14-18 14H64c-9 0-16-5-18-14z" fill="#9fdcea"/><path d="M38 132L22 118M162 132l16-14" stroke="#9fdcea" stroke-width="5"/><path d="M60 146h80M62 158h76" stroke="#7cc3d4" stroke-width="3"/>'},
+{id:"cie",n:"Cientista",eye:"#5fd6c8",acc:'<rect x="16" y="90" width="168" height="10" rx="5" fill="#4a4f5a"/><circle cx="68" cy="98" r="30" fill="rgba(95,214,200,.18)" stroke="#f2c14e" stroke-width="8"/><circle cx="132" cy="98" r="30" fill="rgba(95,214,200,.18)" stroke="#f2c14e" stroke-width="8"/>'},
+{id:"est",n:"Estudante",eye:"#e5483f",acc:'<path d="M60 40v20s18 12 40 12 40-12 40-12V40l-40 14z" fill="#2b2e36"/><path d="M100 6l84 28-84 28-84-28z" fill="#1d1f24" stroke="#3a3e48" stroke-width="2"/><path d="M178 34v36" stroke="#f2c14e" stroke-width="4"/><circle cx="178" cy="72" r="7" fill="#f2c14e"/>'},
+{id:"rad",n:"Radiologista",eye:"#b6f7ff",acc:'<rect x="24" y="48" width="152" height="11" rx="5" fill="#4a4f5a"/><circle cx="100" cy="46" r="20" fill="#d4dbe1" stroke="#8a929c" stroke-width="4"/><circle cx="100" cy="46" r="8" fill="#fff"/><circle cx="74" cy="92" r="13" fill="#b6f7ff" opacity=".35"/><circle cx="138" cy="92" r="13" fill="#b6f7ff" opacity=".35"/>'},
+{id:"det",n:"Detetive",eye:"#f2c14e",acc:'<path d="M22 64h156l-14-12H36z" fill="#6b4f2e"/><path d="M50 56c0-28 22-42 50-42s50 14 50 42z" fill="#7d5c36"/><rect x="50" y="44" width="100" height="10" fill="#3a2a18"/><circle cx="132" cy="98" r="27" fill="none" stroke="#c9a44a" stroke-width="5"/><path d="M156 112l14 30" stroke="#c9a44a" stroke-width="4"/>'}];
+const skullSVG=(id,w)=>{const a=AV.find(x=>x.id===id)||AV[0];return `<svg width="${w}" height="${w}" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 18c-45 0-76 30-76 72 0 22 9 38 22 48v22c0 8 6 14 14 14h80c8 0 14-6 14-14v-22c13-10 22-26 22-48 0-42-31-72-76-72z" fill="#efe6d2"/><path d="M100 18c-45 0-76 30-76 72 0 6 1 12 2 17 8-38 38-62 74-62s66 24 74 62c1-5 2-11 2-17 0-42-31-72-76-72z" fill="#fff" opacity=".55"/><ellipse cx="68" cy="98" rx="22" ry="25" fill="#14161b"/><ellipse cx="132" cy="98" rx="22" ry="25" fill="#14161b"/><circle cx="74" cy="92" r="6" fill="${a.eye}"/><circle cx="138" cy="92" r="6" fill="${a.eye}"/><path d="M100 118l-11 20h22z" fill="#14161b"/><g fill="#14161b"><rect x="70" y="150" width="6" height="22" rx="3"/><rect x="88" y="150" width="6" height="22" rx="3"/><rect x="106" y="150" width="6" height="22" rx="3"/><rect x="124" y="150" width="6" height="22" rx="3"/></g>${a.acc}</svg>`};
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const keyOf=n=>n.trim().toLowerCase().replace(/\s+/g," ");
 /* ================= ESTADO ================= */
-const KEY="rumoTEAP_v1";
-let S={xp:0,best:{},open:false,boss:null};
-try{const v=localStorage.getItem(KEY);if(v)S=Object.assign(S,JSON.parse(v))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const KEY="rumoTEAP_v2";
+let DB={profiles:{},cur:null};
+try{const v=localStorage.getItem(KEY);if(v)DB=Object.assign(DB,JSON.parse(v))}catch(e){}
+let legacy=null;try{const v=localStorage.getItem("rumoTEAP_v1");if(v)legacy=JSON.parse(v)}catch(e){}
+const blank=()=>({name:"",av:"enf",xp:0,best:{},open:false,boss:null,known:{},cards:[]});
+let S=DB.cur&&DB.profiles[DB.cur]?Object.assign(blank(),DB.profiles[DB.cur]):null;
+const save=()=>{if(S&&DB.cur)DB.profiles[DB.cur]=S;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 const $=id=>document.getElementById(id);
 const app=$("app");
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const starsFor=p=>p>=90?3:p>=70?2:p>=50?1:0;
 const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
 let timerId=null;const stopTimer=()=>{if(timerId){clearInterval(timerId);timerId=null}};
-function hud(){ $("xp").textContent=S.xp; const t=PHASES.reduce((a,p)=>a+starsFor(S.best[p.id]||0),0); $("starsTop").textContent="★ "+t+"/15"; }
+function setNav(v){["navMap","navVoc"].forEach(i=>$(i).classList.toggle("on",(i==="navMap"&&v==="map")||(i==="navVoc"&&v==="voc")))}
+function hud(){ const on=!!S; ["nav","xpPill","starsTop","who"].forEach(i=>$(i).style.display=on?"":"none"); if(!on)return;
+  $("who").innerHTML=skullSVG(S.av,32)+`<span>${esc(S.name)}</span>`; $("xp").textContent=S.xp; const t=PHASES.reduce((a,p)=>a+starsFor(S.best[p.id]||0),0); $("starsTop").textContent="★ "+t+"/15"; }
 function unlocked(i){ if(S.open||i===0)return true; return starsFor(S.best[PHASES[i-1].id]||0)>=1; }
 const skull=(w)=>`<svg width="${w}" height="${w}" viewBox="0 0 200 200" aria-hidden="true"><use href="#skull"/></svg>`;
 
 /* ================= MAPA ================= */
 function home(){
-  stopTimer(); hud();
+  if(!S)return login();
+  stopTimer(); hud(); setNav("map");
   const done=PHASES.filter(p=>S.best[p.id]!=null).length;
-  const msg=done===0?"Olá! Eu sou o Dr. Ossos. Neste laboratório, cada sala treina uma habilidade do TEAP. Comece pela Sala 1. Para abrir a próxima sala, faça pelo menos 50% de acertos.":
-    done<5?"Bom trabalho! Siga para a próxima sala. Você pode repetir qualquer sala para ganhar mais estrelas.":"Você completou todas as salas! Veja o seu diagnóstico e repita as salas mais fracas.";
+  const msg=done===0?"Olá, "+esc(S.name)+"! Eu sou o Dr. Ossos. Neste laboratório, cada sala treina uma habilidade do TEAP. Comece pela Sala 1. Para abrir a próxima sala, faça pelo menos 50% de acertos.":
+    done<5?"Bom trabalho, "+esc(S.name)+"! Siga para a próxima sala. Você pode repetir qualquer sala para ganhar mais estrelas.":"Você completou todas as salas! Veja o seu diagnóstico e repita as salas mais fracas.";
   app.innerHTML=`<section class="hero"><div><h1>Rumo ao <span>TEAP</span></h1>
   <p>Um jogo para treinar a leitura de textos acadêmicos em inglês da área da saúde, no formato do TEAP 2026.</p>
   <div class="bubble">${msg}</div></div>
@@ -272,13 +432,13 @@ function home(){
    ${u?"":`<span class="lock">🔒 bloqueada</span>`}
    <span class="n">${p.n}</span>${skull(34)}<h3>${p.t}</h3><p>${p.d}</p>
    <span class="stars" style="color:var(--gold)">${starStr(starsFor(b||0))}${b!=null?` <small style="font-size:13px;color:var(--mute)">${b}%</small>`:""}</span></button>`}).join("")}</section>
-  <div class="row" style="margin-top:18px"><button id="diag" style="background:var(--xr);color:#14161b">Ver meu diagnóstico</button></div>
+  <div class="row" style="margin-top:18px"><button id="diag" style="background:var(--xr);color:#14161b">Ver meu diagnóstico</button><button id="goVoc">Cards de vocabulário</button></div>
   <footer class="foot"><span>Prof. Fernando Cavichiolle · Material independente, sem vínculo com a TESE Prime.</span>
   <span class="row"><button id="teach">${S.open?"Bloquear salas":"Modo professor: abrir todas as salas"}</button><button id="reset">Zerar progresso</button></span></footer>`;
   app.querySelectorAll(".door").forEach(d=>d.onclick=()=>start(+d.dataset.i));
-  $("diag").onclick=diag;
+  $("diag").onclick=diag; $("goVoc").onclick=vocab;
   $("teach").onclick=()=>{S.open=!S.open;save();home()};
-  $("reset").onclick=e=>{const b=e.currentTarget;if(b.dataset.c){S={xp:0,best:{},open:false,boss:null};save();home()}else{b.dataset.c=1;b.textContent="Clique de novo para confirmar"}};
+  $("reset").onclick=e=>{const b=e.currentTarget;if(b.dataset.c){S=Object.assign(blank(),{name:S.name,av:S.av,cards:S.cards});save();home()}else{b.dataset.c=1;b.textContent="Clique de novo para confirmar"}};
   window.scrollTo(0,0);
 }
 function start(i){[f1,f2,f3,f4,f5][i]()}
@@ -457,9 +617,98 @@ function diag(){
   app.innerHTML=`<div class="card"><div class="ph">${skull(38)}<h2>Meu diagnóstico</h2><button id="quit">Mapa</button></div>
   ${played.length?`<p>Seu ponto mais fraco até agora: <b>${weak.t}</b> (${S.best[weak.id]}%). Estude: ${weak.tip}. Depois, repita a sala.</p>`:`<p>Você ainda não jogou nenhuma sala. Comece pela Sala 1!</p>`}
   <table class="tbl stack"><thead><tr><th>Sala</th><th>Melhor</th><th style="width:30%">Progresso</th><th>Estrelas</th></tr></thead>${rows}</table>${bossT}
-  <p style="color:var(--mute);font-size:14px">XP total: ${S.xp}. O progresso fica salvo neste navegador e neste aparelho.</p></div>`;
+  <p style="color:var(--mute);font-size:14px">XP total: ${S.xp}. O progresso de ${esc(S.name)} fica salvo neste navegador e neste aparelho.</p></div>`;
   $("quit").onclick=home;
 }
+
+/* ================= ENTRADA ================= */
+function login(){
+  stopTimer(); hud(); window.scrollTo(0,0);
+  const profs=Object.entries(DB.profiles); let sel=AV[0].id;
+  app.innerHTML=`<div class="card login"><div class="ph">${skull(42)}<h2>Quem vai estudar hoje?</h2></div>
+  ${profs.length?`<span class="lbl">Continuar como</span><div class="profs">${profs.map(([k,p])=>`<button class="prof" data-k="${esc(k)}">${skullSVG(p.av,46)}<span><b>${esc(p.name)}</b><small>${p.xp||0} XP</small></span></button>`).join("")}</div><span class="lbl" style="margin-top:22px">Ou crie um novo aluno</span>`:""}
+  <label class="lbl" for="nm">Seu nome</label><input type="text" id="nm" maxlength="24" autocomplete="off" placeholder="Digite seu nome">
+  <span class="lbl">Escolha sua caveira</span>
+  <div class="avs" role="radiogroup" aria-label="Personagem">${AV.map((a,i)=>`<button class="av ${i===0?"on":""}" data-a="${a.id}" role="radio" aria-checked="${i===0}">${skullSVG(a.id,72)}<span>${a.n}</span></button>`).join("")}</div>
+  <p class="err" id="err"></p><button class="next" id="go">Entrar no laboratório</button>
+  <p class="note">Seu progresso fica salvo com o seu nome, neste navegador. Para continuar de onde parou, use sempre o mesmo aparelho e navegador e entre com o mesmo nome.</p></div>`;
+  app.querySelectorAll(".av").forEach(b=>b.onclick=()=>{sel=b.dataset.a;app.querySelectorAll(".av").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-checked",x===b)})});
+  app.querySelectorAll(".prof").forEach(b=>b.onclick=()=>{DB.cur=b.dataset.k;S=Object.assign(blank(),DB.profiles[DB.cur]);save();home()});
+  const go=()=>{const name=$("nm").value.trim().replace(/\s+/g," ");
+    if(name.length<2){$("err").textContent="Digite seu nome (pelo menos 2 letras).";$("nm").focus();return}
+    const k=keyOf(name);
+    if(DB.profiles[k]){S=Object.assign(blank(),DB.profiles[k]);S.av=sel}
+    else{S=blank();S.name=name;S.av=sel;
+      if(legacy&&!Object.keys(DB.profiles).length){S.xp=legacy.xp||0;S.best=legacy.best||{};S.boss=legacy.boss||null;legacy=null;try{localStorage.removeItem("rumoTEAP_v1")}catch(e){}}}
+    DB.cur=k;save();home()};
+  $("go").onclick=go; $("nm").onkeydown=e=>{if(e.key==="Enter")go()};
+}
+
+/* ================= CARDS DE VOCABULÁRIO ================= */
+const VCATS=["Todos","Pesquisa","Verbos de pesquisa","Saúde e corpo","Conectivos","Falsos amigos","Phrasal verbs","Meus cards"];
+let vcat="Todos",vq="",vhide=false,vform=false;
+function allCards(){return [...VOCAB.map(v=>({w:v[0],m:v[1],e:v[2],c:v[3],k:v[0]})),...(S.cards||[]).map((c,i)=>({w:c.w,m:c.m,e:c.e,c:"Meus cards",k:"m:"+c.id,id:c.id}))]}
+function boldWord(e,w){const ex=esc(e),ww=esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");try{return ex.replace(new RegExp("("+ww+"\\w*)","i"),"<b>$1</b>")}catch(err){return ex}}
+function vocab(){
+  if(!S)return login();
+  stopTimer(); hud(); setNav("voc"); window.scrollTo(0,0);
+  app.innerHTML=`<div class="card"><div class="ph">${skull(38)}<h2>Cards de vocabulário</h2><button id="addC" style="background:var(--red);color:#fff">+ Criar card</button></div>
+  <p style="margin:0;color:var(--mute)">Clique no card para ver o significado e um exemplo. Marque “Já sei” nas palavras que você domina. Encontrou uma palavra nova num texto? Crie o seu próprio card.</p>
+  <div id="formBox"></div>
+  <div class="chips" id="chips">${VCATS.map(c=>`<button class="chip ${c===vcat?"on":""}" data-c="${c}">${c}</button>`).join("")}</div>
+  <div class="vtools"><input type="text" id="vq" placeholder="Buscar palavra ou significado" value="${esc(vq)}" aria-label="Buscar"><label class="chk"><input type="checkbox" id="vh" ${vhide?"checked":""}> Esconder as que já sei</label><button id="shuf">Embaralhar</button></div>
+  <p class="count" id="vcount"></p><div class="grid" id="grid"></div></div>`;
+  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{vcat=b.dataset.c;$("chips").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));grid()});
+  $("vq").oninput=e=>{vq=e.target.value;grid()};
+  $("vh").onchange=e=>{vhide=e.target.checked;grid()};
+  $("shuf").onclick=()=>grid(true);
+  $("addC").onclick=()=>{vform=!vform;form()};
+  form(); grid();
+}
+function form(){
+  const box=$("formBox"); if(!box)return;
+  if(!vform){box.innerHTML="";return}
+  box.innerHTML=`<div class="newc" style="margin-top:14px"><b>Novo card</b>
+  <label class="lbl" for="cw">Palavra ou expressão (em inglês)</label><input type="text" id="cw" maxlength="40" placeholder="ex.: withdraw">
+  <label class="lbl" for="cm">Significado (em português)</label><input type="text" id="cm" maxlength="80" placeholder="ex.: retirar, suspender">
+  <label class="lbl" for="ce">Frase do texto em que você encontrou</label><textarea id="ce" maxlength="240" placeholder="ex.: Experts recommend withdrawing one medicine at a time."></textarea>
+  <p class="err" id="cerr"></p><div class="row"><button id="csave" style="background:var(--xr);color:#14161b">Salvar card</button><button id="ccancel">Cancelar</button></div></div>`;
+  $("cw").focus();
+  $("ccancel").onclick=()=>{vform=false;form()};
+  $("csave").onclick=()=>{const w=$("cw").value.trim(),m=$("cm").value.trim(),e=$("ce").value.trim();
+    if(!w||!m){$("cerr").textContent="Preencha pelo menos a palavra e o significado.";return}
+    S.cards=S.cards||[];S.cards.push({id:Date.now().toString(36),w,m,e});S.xp+=5;save();hud();
+    vform=false;vcat="Meus cards";vq="";vocab()};
+}
+let order=null;
+function grid(shuffleIt){
+  const g=$("grid"); if(!g)return;
+  let list=allCards();
+  if(shuffleIt){order=shuffle(list.map(c=>c.k))}
+  if(order){const pos=new Map(order.map((k,i)=>[k,i]));list.sort((a,b)=>(pos.get(a.k)??1e9)-(pos.get(b.k)??1e9))}
+  const total=list.length, knownN=list.filter(c=>S.known[c.k]).length;
+  if(vcat!=="Todos")list=list.filter(c=>c.c===vcat);
+  const q=vq.trim().toLowerCase(); if(q)list=list.filter(c=>(c.w+" "+c.m).toLowerCase().includes(q));
+  if(vhide)list=list.filter(c=>!S.known[c.k]);
+  $("vcount").textContent=`Você já sabe ${knownN} de ${total} palavras · mostrando ${list.length}`;
+  if(!list.length){g.innerHTML=`<p class="empty">${vcat==="Meus cards"&&!(S.cards||[]).length?"Você ainda não criou nenhum card. Clique em “+ Criar card” e anote as palavras novas que encontrar nos textos.":"Nenhum card encontrado."}</p>`;return}
+  g.innerHTML=list.map(c=>`<div class="fc ${S.known[c.k]?"known":""}" data-k="${esc(c.k)}">
+   <button class="fcb" aria-label="Virar o card ${esc(c.w)}"><div class="fi">
+    <div class="ff front"><span class="cat">${esc(c.c)}</span><b>${esc(c.w)}</b><small>toque para virar</small></div>
+    <div class="ff back"><span class="cat">${esc(c.c)}</span><p class="mm">${esc(c.w)} = ${esc(c.m)}</p>${c.e?`<p class="ee">“${boldWord(c.e,c.w)}”</p>`:""}</div>
+   </div></button>
+   <div class="fca"><button class="kn ${S.known[c.k]?"on":""}">${S.known[c.k]?"✓ Já sei":"Já sei"}</button>${c.id?`<button class="del" data-id="${esc(c.id)}">Excluir</button>`:""}</div></div>`).join("");
+  g.querySelectorAll(".fc").forEach(el=>{
+    const k=el.dataset.k;
+    el.querySelector(".fcb").onclick=()=>el.classList.toggle("flip");
+    el.querySelector(".kn").onclick=e=>{const was=!!S.known[k];if(was)delete S.known[k];else{S.known[k]=1;S.xp+=2}save();hud();
+      el.classList.toggle("known",!was);e.currentTarget.classList.toggle("on",!was);e.currentTarget.textContent=!was?"✓ Já sei":"Já sei";
+      const all=allCards();$("vcount").textContent=`Você já sabe ${all.filter(c=>S.known[c.k]).length} de ${all.length} palavras · mostrando ${g.children.length}`};
+    const d=el.querySelector(".del"); if(d)d.onclick=e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent="Confirmar";return}
+      S.cards=S.cards.filter(c=>c.id!==b.dataset.id);delete S.known[k];save();grid()};
+  });
+}
+$("navMap").onclick=home; $("navVoc").onclick=vocab; $("who").onclick=login;
 $("home").onclick=home;
 home();
 }
