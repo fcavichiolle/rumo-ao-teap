@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rumo ao TEAP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brincalhão e noturno, um laboratório de anatomia depois do expediente, guiado por um esqueleto simpático
+   IDEA: o mapa de salas de um hospital-escola; cada sala é uma fase, e a prova final é o "chefão"
+   PICTURE: o Dr. Ossos (caveira desenhada em SVG) e a porta de cada sala, com estrelas e cadeado
+   COLOUR and TYPE: noite #14161b, osso #efe6d2, vermelho bisturi #e5483f, brilho de raio-X #5fd6c8; Bungee nos títulos, Nunito no texto
+   LAYOUT: barra com XP no topo; mapa em grade de portas; cada fase é um cartão central com a pergunta grande e botões de 44px */
+:root{color-scheme:dark;--bg:#14161b;--panel:#1d2027;--panel2:#252932;--bone:#efe6d2;--ink:#efe6d2;--mute:#a8a294;--red:#e5483f;--xr:#5fd6c8;--gold:#f2c14e;--ok:#5fd6c8;--bad:#e5483f}
+:root[data-theme=light]{color-scheme:light;--bg:#ece6d8;--panel:#fbf8f1;--panel2:#f1ebdd;--ink:#1d1f24;--mute:#6b6558;--bone:#1d1f24;--xr:#127d72;--ok:#127d72;--gold:#b7811a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background-image:radial-gradient(circle at 15% -10%,rgba(95,214,200,.12),transparent 40%),radial-gradient(circle at 110% 30%,rgba(229,72,63,.10),transparent 35%)}
+h1,h2,h3,.disp{font-family:Bungee,Impact,sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.08;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:var(--panel2);color:var(--ink);font-weight:800}
+button:focus-visible{outline:3px solid var(--xr);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.top{display:flex;align-items:center;gap:12px;padding:12px max(4vw,14px);border-bottom:1px solid rgba(239,230,210,.1);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);z-index:5}
+.top .logo{display:flex;align-items:center;gap:10px;font-family:Bungee;font-size:19px;cursor:pointer;background:none;padding:0}
+.top .sp{flex:1}
+.pill{background:var(--panel);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.pill b{color:var(--gold)}
+main{max-width:1000px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 60px}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:28px}
+.hero h1{font-size:clamp(34px,6vw,54px)}
+.hero h1 span{color:var(--red)}
+.hero p{color:var(--mute);max-width:52ch}
+.bubble{background:var(--panel);border-radius:18px;padding:14px 16px;position:relative;font-weight:600;margin-top:14px}
+.bubble:before{content:"";position:absolute;left:28px;top:-9px;border:9px solid transparent;border-top:0;border-bottom-color:var(--panel)}
+.mascot{width:100%;max-width:300px;justify-self:center;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+.mascot .jaw{transform-origin:100px 150px;animation:chat 2.6s ease-in-out infinite}
+@keyframes chat{0%,80%,100%{transform:translateY(0)}86%{transform:translateY(5px)}92%{transform:translateY(0)}95%{transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.mascot .jaw{animation:none}*{transition:none!important}}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.door{position:relative;text-align:left;background:var(--panel);border-radius:18px;padding:16px;min-height:190px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent;transition:transform .15s,border-color .15s}
+.door:hover:not(:disabled){transform:translateY(-3px);border-color:var(--xr)}
+.door .n{font-family:Bungee;font-size:13px;color:var(--xr)}
+.door h3{font-size:17px}
+.door p{margin:0;color:var(--mute);font-size:14px;font-weight:600}
+.door .stars{margin-top:auto;font-size:20px;letter-spacing:2px}
+.door.boss{background:linear-gradient(160deg,#3a1416,var(--panel) 70%);border-color:rgba(229,72,63,.5)}
+:root[data-theme=light] .door.boss{background:linear-gradient(160deg,#f6d7d2,var(--panel) 70%)}
+.door .lock{position:absolute;right:14px;top:12px;font-size:12px;font-weight:800;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.foot{margin-top:34px;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+.foot button{min-height:36px;padding:6px 12px;font-size:13px;background:none;border:1px solid rgba(168,162,148,.4)}
+.card{background:var(--panel);border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.ph h2{font-size:clamp(20px,3.4vw,28px);flex:1}
+.prog{height:8px;background:var(--panel2);border-radius:9px;overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;background:var(--xr);transition:width .3s}
+.timer i{background:var(--gold)}
+.timer.low i{background:var(--red)}
+.big{font-family:Bungee;font-size:clamp(32px,7vw,56px);text-align:center;margin:10px 0 2px;word-break:break-word}
+.looks{text-align:center;color:var(--mute);font-weight:700;margin-bottom:18px}
+.looks b{color:var(--ink)}
+.ex{font-size:14px;color:var(--mute);text-align:center;font-style:italic;margin:-8px 0 16px}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts.cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{text-align:left;background:var(--panel2);border:2px solid transparent;font-weight:600;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--xr)}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--panel2))}
+.opt.badx{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--panel2))}
+.opt.sel{border-color:var(--gold)}
+.center{text-align:center}
+.fb{margin-top:16px;border-radius:14px;padding:12px 14px;background:var(--panel2);font-weight:600}
+.fb.ok{border-left:5px solid var(--ok)}.fb.no{border-left:5px solid var(--bad)}
+.fb .t{font-family:Bungee;font-size:15px;margin-bottom:4px}
+.next{margin-top:14px;background:var(--red);color:#fff;width:100%}
+.passage{background:var(--panel2);border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.75;margin-bottom:14px}
+.passage p{margin:0 0 10px}.passage p:last-child{margin:0}
+.w{cursor:pointer;border-radius:5px;padding:1px 0;transition:background .1s}
+.w:hover{background:rgba(95,214,200,.22)}
+.w.hit{background:color-mix(in srgb,var(--ok) 35%,transparent)}
+.w.miss{background:color-mix(in srgb,var(--bad) 35%,transparent);text-decoration:line-through}
+.pron{background:var(--gold);color:#1d1f24;font-weight:800;border-radius:5px;padding:0 4px}
+.hl{background:color-mix(in srgb,var(--gold) 30%,transparent);border-radius:4px;padding:0 2px}
+.hlw{background:var(--gold);color:#1d1f24;font-weight:800;border-radius:4px;padding:0 3px}
+.stmt{font-size:18px;font-weight:800;margin:4px 0 14px}
+.stmt:before{content:"Alternativa: ";color:var(--mute);font-weight:600;font-size:14px;display:block}
+.code{font-family:Bungee;font-size:14px;display:block}
+.code small{font-family:Nunito;font-weight:600;font-size:12px;color:var(--mute)}
+.stem{font-weight:800;margin:10px 0 12px}
+.gl{font-size:13px;color:var(--mute);background:var(--panel2);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+details summary{cursor:pointer;font-weight:800;color:var(--xr);min-height:32px}
+.res{text-align:center}
+.res .stars{font-size:46px;letter-spacing:6px;margin:8px 0}
+.res .pct{font-family:Bungee;font-size:58px;color:var(--xr)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}
+.tbl th,.tbl td{padding:8px;border-bottom:1px solid rgba(168,162,148,.25);text-align:left;vertical-align:top}
+.tbl td.r{text-align:right;white-space:nowrap}
+.bar{height:10px;background:var(--panel2);border-radius:6px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--xr)}
+.rev{background:var(--panel2);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px}
+.rev .h{font-weight:800}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.combo{color:var(--gold);font-family:Bungee;font-size:14px}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.mascot{max-width:190px;order:-1}.opts.cats{grid-template-columns:1fr 1fr}.opts.two{grid-template-columns:1fr}.top .logo span{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="logo" id="home" aria-label="Voltar ao mapa"><svg width="30" height="30" viewBox="0 0 200 200"><use href="#skull"/></svg><span>Rumo ao TEAP</span></button>
+  <div class="sp"></div>
+  <div class="pill">XP <b id="xp">0</b></div>
+  <div class="pill" id="starsTop">★ 0/15</div>
+</header>
+<main id="app"><p>Carregando o laboratório…</p></main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="skull" viewBox="0 0 200 200">
+      <path d="M100 18c-45 0-76 30-76 72 0 22 9 38 22 48v22c0 8 6 14 14 14h80c8 0 14-6 14-14v-22c13-10 22-26 22-48 0-42-31-72-76-72z" fill="#efe6d2"/>
+      <path d="M100 18c-45 0-76 30-76 72 0 6 1 12 2 17 8-38 38-62 74-62s66 24 74 62c1-5 2-11 2-17 0-42-31-72-76-72z" fill="#fff" opacity=".55"/>
+      <ellipse cx="68" cy="98" rx="22" ry="25" fill="#14161b"/><ellipse cx="132" cy="98" rx="22" ry="25" fill="#14161b"/>
+      <circle cx="74" cy="92" r="6" fill="#5fd6c8"/><circle cx="138" cy="92" r="6" fill="#5fd6c8"/>
+      <path d="M100 118l-11 20h22z" fill="#14161b"/>
+      <g fill="#14161b"><rect x="70" y="150" width="6" height="22" rx="3"/><rect x="88" y="150" width="6" height="22" rx="3"/><rect x="106" y="150" width="6" height="22" rx="3"/><rect x="124" y="150" width="6" height="22" rx="3"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+{
+/* ================= CONTEÚDO ================= */
+const FALSE_FRIENDS=[
+["actually","atualmente","na verdade",1,"Actually, the results were different."],
+["pretend","pretender","fingir",1,"He pretended to be sick."],
+["parents","parentes","pais",1,"Children whose parents smoke…"],
+["realize","realizar","perceber",1,"She realized she had made a mistake."],
+["assist","assistir","ajudar",1,"Nurses assist doctors during surgery."],
+["injury","injúria","lesão, ferimento",1,"a knee injury"],
+["data","data (dia)","dados",1,"The data were analyzed."],
+["appointment","apontamento","consulta, compromisso",1,"a follow-up appointment"],
+["compliance","cumplicidade","adesão, cumprimento",1,"compliance with hand hygiene"],
+["sensible","sensível","sensato",1,"a sensible decision"],
+["eventually","eventualmente","finalmente, com o tempo",1,"The patient eventually recovered."],
+["prejudice","prejuízo","preconceito",1,"prejudice against patients with HIV"],
+["library","livraria","biblioteca",1,"the university library"],
+["college","colégio","faculdade",1,"a medical college"],
+["treatment","tratamento","tratamento",0,"a new treatment for asthma"],
+["evidence","evidência","evidência, provas",0,"strong evidence"],
+["population","população","população",0,"the elderly population"],
+["significant","significativo","significativo",0,"a significant reduction"],
+["symptom","sintoma","sintoma",0,"the main symptom"],
+["vaccine","vacina","vacina",0,"a vaccine against measles"]];
+const CATS=["Contraste","Causa","Consequência","Adição","Exemplo","Condição"];
+const CONNECTORS=[
+["however",0,"The drug is effective. However, it is expensive."],
+["nevertheless",0,"Mortality fell. Nevertheless, doctors rejected the idea."],
+["although",0,"Although the drug was approved, its effects remain unclear."],
+["whereas",0,"Type 1 is autoimmune, whereas type 2 is linked to obesity."],
+["conversely",0,"Small studies are uncertain; conversely, large ones are reliable."],
+["despite",0,"Despite these advances, obstacles remain."],
+["because",1,"Patients stop the treatment because they feel better."],
+["due to",1,"Deaths increased due to the heat wave."],
+["owing to",1,"The trial was stopped owing to side effects."],
+["given that",1,"Given that sleep is essential, screens should be off."],
+["therefore",2,"The sample was small; therefore, results are limited."],
+["thus",2,"The gel is faster; thus, compliance improved."],
+["consequently",2,"Few bacteria survive; consequently, they become resistant."],
+["as a result",2,"Light delays melatonin. As a result, teens sleep later."],
+["hence",2,"The test is cheap and fast, hence its popularity."],
+["moreover",3,"It is cheap. Moreover, it is safe."],
+["furthermore",3,"Furthermore, the study included children."],
+["in addition",3,"In addition, regulators must approve it."],
+["besides",3,"Besides diet, stress affects the microbiome."],
+["for instance",4,"Some drugs, for instance sleeping pills, cause falls."],
+["such as",4,"chronic diseases such as diabetes"],
+["including",4,"several tissues, including the lungs"],
+["unless",5,"The infection will spread unless it is treated."],
+["provided that",5,"It is safe provided that the dose is low."],
+["as long as",5,"Patients improve as long as they exercise."]];
+const HUNT=[
+["Vaccines train the immune system to recognize specific pathogens. When {{vaccinated individuals}} are later exposed to the real virus, [[they]] can respond much faster, producing antibodies before the infection spreads.","they = as pessoas vacinadas, que respondem mais rápido ao vírus."],
+["{{The liver}} is the largest internal organ of the human body. One of [[its]] most remarkable features is the capacity to regenerate after losing part of its tissue.","its = do fígado. “Human body” está perto, mas quem se regenera é o fígado."],
+["During deep sleep, the brain activates {{the glymphatic system}}, [[which]] removes metabolic waste accumulated during the day.","which retoma o termo imediatamente anterior: o sistema glinfático."],
+["Many patients stop taking their antibiotics as soon as they feel better. However, {{the bacteria that survive}} are often the most resistant ones, and doctors may later find it difficult to eliminate [[them]].","them = as bactérias que sobreviveram. Médicos eliminam bactérias, não pacientes."],
+["Unlike {{physicians and nurses}}, [[who]] usually work inside clinics, community health agents visit families in their own homes.","who = médicos e enfermeiros, que trabalham dentro das clínicas. Os agentes fazem o contrário."],
+["{{Bees}} pollinate about a third of the crops consumed by humans. However, pesticides widely used by farmers may impair [[their]] ability to find the way back to the hive.","their = das abelhas. “Farmers” está mais perto, mas quem volta para a colmeia são as abelhas."],
+["Although antidepressants are among the most prescribed drugs, many {{patients}} abandon the treatment within the first month. Doctors explain that [[they]] often expect immediate results.","they = os pacientes, que esperam resultados imediatos. “Doctors” é quem explica."],
+["{{Ultra-processed foods now account for more than half of the calories consumed in several countries.}} [[This]] worries nutritionists.","This retoma a ideia inteira da frase anterior: o peso enorme dos ultraprocessados na dieta."],
+["Antivenom is made by injecting small amounts of venom into {{horses or sheep}} and collecting the antibodies that [[their]] immune systems produce.","their = dos cavalos ou ovelhas, que produzem os anticorpos."],
+["{{Type 1}} and type 2 diabetes share the same main symptom but have different origins. [[The former]] is an autoimmune condition.","The former = o primeiro de dois itens citados: diabetes tipo 1."]];
+const TRAPS=[["ok","Correta","paráfrase fiel"],["CT","Contradição","diz o oposto"],["EX","Extrapolação","vai além do texto"],["AB","Absoluto","all, only, never…"],["TR","Troca","mistura elementos"],["GC","Certeza","may → proved"]];
+const AUTOPSY=[
+["Many heat-related deaths can be prevented. Cities that have adopted early warning systems have reported fewer deaths during subsequent heat waves.","Cities with early warning systems reported more deaths.","CT","O texto diz “fewer deaths”. A alternativa diz o oposto."],
+["Many heat-related deaths can be prevented. Cities that have adopted early warning systems have reported fewer deaths during subsequent heat waves.","Early warning systems have eliminated all heat-related deaths.","AB","“Fewer” não é “all”. Palavras absolutas como all, never e only são sinal de alerta."],
+["The blue light emitted by phones delays the release of melatonin, the hormone that signals to the body that it is time to sleep.","Melatonin is the hormone that keeps the brain alert at night.","TR","A melatonina sinaliza a hora de dormir. A alternativa troca a função dela."],
+["Laboratory studies with cells and animals suggest that microplastics may cause inflammation.","Scientists have proved that microplastics cause inflammation in humans.","GC","“Suggest… may” é possibilidade, e em células e animais. “Have proved” vira certeza."],
+["Alcohol-based gel placed at the bedside has improved compliance with hand hygiene in many hospitals.","Alcohol-based gel has made the use of gloves unnecessary.","EX","O texto não fala de luvas. A informação vai além do que está escrito."],
+["A review of more than 200 clinical trials found that walking, jogging, yoga and strength training all reduced depressive symptoms.","Several types of physical activity were associated with fewer depressive symptoms.","ok","É uma paráfrase: walking, jogging, yoga e strength training = several types of physical activity."],
+["Within two years, the average sugar content of soft drinks sold in the country fell by almost 30%.","In two years, soft drinks lost close to 30% of their average sugar content.","ok","fell by almost 30% = lost close to 30%. Mesma informação, outras palavras."],
+["Women who gave birth in a ward attended by doctors died of fever far more often than those attended by midwives.","Women attended by midwives died of fever more often.","TR","Inverte os grupos: quem morria mais eram as atendidas por médicos."],
+["Surveys indicate that young people between 16 and 24 report feeling lonely more often than any other age group.","Only young people feel lonely.","AB","O texto compara grupos, não diz que só os jovens sentem solidão."],
+["Each antivenom works only against the species whose venom was used to produce it.","Antivenoms are expensive because they are imported from Europe.","EX","Preço e importação não aparecem no trecho."],
+["After the pandemic, the number of remote consultations declined, but it remained well above pre-pandemic levels.","After the pandemic, remote consultations increased even more.","CT","“Declined” = diminuíram. A alternativa diz que aumentaram."],
+["Large studies have linked chronic loneliness to higher rates of heart disease.","Loneliness causes heart disease.","GC","“Linked to” é associação, não causa. Associação não prova causalidade."],
+["These treatments are still in clinical trials, but if they prove safe and effective, they could complement traditional antivenoms.","If they prove safe, the new treatments may be used together with traditional antivenoms.","ok","could complement = may be used together with. Mantém a condição (if they prove safe)."],
+["Social prescribing, in which doctors refer patients to community activities, has spread rapidly in the United Kingdom.","Social prescribing was created by the World Health Organization.","EX","O trecho não diz quem criou a prática."]];
+const BOSS_TEXT=[
+"Antibiotics transformed medicine in the twentieth century. Infections that were once fatal, such as pneumonia and infected wounds, became easy to treat, and complex procedures like organ transplants and chemotherapy became possible because doctors could control the infections that often follow them. Today, however, this achievement is under threat. Bacteria are evolving ways to survive the drugs designed to kill them, a phenomenon known as antimicrobial resistance. A study published in 2022 estimated that resistant infections were directly responsible for about 1.27 million deaths in 2019, more than HIV/AIDS or malaria.",
+"Resistance is a natural process: whenever an antibiotic is used, the few bacteria that happen to carry protective mutations survive and multiply. The problem is that humans have dramatically accelerated this process. Antibiotics are frequently prescribed for viral infections, such as colds and flu, against which they have no effect. In many countries, they can be bought without a prescription. In addition, most of the antibiotics consumed in the world are not given to people but to farm animals, often to make them grow faster rather than to treat disease.",
+"Developing new antibiotics could solve part of the problem, but the pharmaceutical industry has shown little interest. Unlike drugs for chronic conditions, which patients take for years, antibiotics are used for only a few days. Moreover, new antibiotics are usually kept in reserve and prescribed only when older ones fail, which limits sales. As a consequence, several small companies that developed promising compounds went bankrupt soon after their products were approved, and very few new classes of antibiotics have been discovered since the 1980s.",
+"Experts argue that the response must combine several strategies. Hospitals can create stewardship programs that monitor how antibiotics are prescribed, and governments can restrict their use in agriculture. Faster diagnostic tests would allow doctors to identify whether an infection is bacterial before prescribing. Some economists have also proposed paying companies a fixed annual amount for new antibiotics, regardless of how much is sold. Without such measures, they warn, routine surgery could once again become a dangerous procedure."];
+const GLOSS="<b>Fatal:</b> causing death · <b>Stewardship:</b> careful management of something · <b>Bankrupt:</b> without money to pay debts · <b>Compound:</b> a chemical substance";
+// [type, pts, paragraphs(all|idx), mark{w:word,nth}|{s:sentence}, stem, options(correct first), explanation]
+const BOSS=[
+["Localização de informação",7,"all",null,"Which statement is true, according to the text?",["Most of the antibiotics consumed in the world are given to farm animals, not to people.","Antibiotics are effective against colds and flu.","Pharmaceutical companies have discovered many new classes of antibiotics in recent years.","Resistant infections killed fewer people in 2019 than malaria.","Antimicrobial resistance occurs only in hospitals."],"§2: “most of the antibiotics consumed in the world are not given to people but to farm animals”. As outras contradizem o texto (CT) ou são absolutas (AB)."],
+["Vocabulário",3,[0],{w:"threat"},"The word “threat”, highlighted in the text, is closest in meaning to which of the alternatives?",["Danger","Protection","Promise","Control","Discovery"],"“under threat” = em perigo, ameaçado. Protection e promise são quase o oposto."],
+["Parágrafo",6,[1],null,"Which statement is true, according to this part of the text?",["In many countries, antibiotics can be purchased without a prescription.","Resistance happens only because of human actions.","Bacteria with protective mutations die when antibiotics are used.","Antibiotics are given to farm animals only to treat disease.","Humans have slowed down the process of resistance."],"“they can be bought without a prescription” = can be purchased. B: é um processo natural (CT). C: elas sobrevivem (CT). D: “often to make them grow faster” (CT/AB). E: aceleraram (CT)."],
+["Sentença",5,[0],{s:"Infections that were once fatal, such as pneumonia and infected wounds, became easy to treat, and complex procedures like organ transplants and chemotherapy became possible because doctors could control the infections that often follow them."},"Choose the alternative that is closest in meaning to the highlighted sentence.",["Once-deadly infections became easy to treat, and the ability to control infections that frequently occur afterwards made transplants and chemotherapy feasible.","Organ transplants and chemotherapy cause infections that cannot be controlled.","Doctors stopped performing transplants because of pneumonia.","Chemotherapy is used to control infections after transplants.","Infections became fatal because of complex procedures."],"once fatal = once-deadly; became possible because doctors could control = the ability to control… made feasible. As outras invertem ou trocam elementos (TR/CT)."],
+["Vocabulário",3,[2],{w:"promising"},"The word “promising”, highlighted in the text, is closest in meaning to which of the alternatives?",["Encouraging","Dangerous","Expensive","Outdated","Useless"],"promising compounds = substâncias promissoras, que davam esperança = encouraging."],
+["Referência pronominal",4,[1],{w:"they"},"The pronoun “they”, highlighted in the text, refers to which of the alternatives?",["Antibiotics","Viral infections","Colds and flu","Humans","Protective mutations"],"“viral infections… against which they have no effect” = os antibióticos não têm efeito contra vírus. “Colds and flu” está mais perto, mas é contra eles que não há efeito."],
+["Sentença",5,[2],{s:"Moreover, new antibiotics are usually kept in reserve and prescribed only when older ones fail, which limits sales."},"Choose the alternative that is closest in meaning to the highlighted sentence.",["In addition, because new antibiotics are generally saved for cases where older drugs do not work, their sales are limited.","New antibiotics sell well because doctors prescribe them first.","Older antibiotics are kept in reserve when new ones fail.","The sales of old antibiotics are limited by new ones.","New antibiotics fail more often than older ones."],"Moreover = in addition; kept in reserve = saved; only when older ones fail = where older drugs do not work. C inverte velhos e novos (TR)."],
+["Referência pronominal",4,[2],{w:"their"},"The pronoun “their”, highlighted in the text, refers to which of the alternatives?",["Several small companies","Promising compounds","New classes of antibiotics","Patients","Drugs for chronic conditions"],"“several small companies… went bankrupt soon after their products were approved” = os produtos das empresas."],
+["Parágrafo",6,[3],null,"Which statement is true, according to this part of the text?",["Faster tests could help doctors know whether an infection is bacterial before prescribing.","Experts believe that a single strategy will solve the problem.","Governments have already banned antibiotics in agriculture.","Economists suggest paying companies according to the number of antibiotics sold.","Routine surgery is already a dangerous procedure everywhere."],"“Faster diagnostic tests would allow doctors to identify whether an infection is bacterial before prescribing.” B: várias estratégias (CT). C: “can restrict” (GC/EX). D: “regardless of how much is sold” (CT). E: “could once again become” (GC)."],
+["Ideia central",7,"all",null,"What is the main idea of the text?",["Antibiotic resistance is a growing threat, largely accelerated by human misuse, and it requires a combination of strategies.","The history of antibiotics in the twentieth century.","Farm animals should never receive any kind of medicine.","Pharmaceutical companies are the only ones responsible for resistance.","New diagnostic tests have already solved the problem of resistance."],"§1 ameaça; §2 causas humanas; §3 falta de novos remédios; §4 estratégias combinadas. B é parcial (só §1); C, D e E extrapolam, são absolutas ou contradizem o texto."]];
+const PHASES=[
+{id:"f1",n:"Sala 1",t:"Ossário dos Falsos Amigos",d:"Significa o que parece? Descubra os falsos cognatos.",tip:"Seção 2.4 da apostila"},
+{id:"f2",n:"Sala 2",t:"Corredor dos Conectivos",d:"Contra o relógio: classifique cada conectivo.",tip:"Seção 3.6 da apostila"},
+{id:"f3",n:"Sala 3",t:"Raio-X dos Pronomes",d:"Clique no termo a que o pronome se refere.",tip:"Seções 3.9 e 4.2 da apostila"},
+{id:"f4",n:"Sala 4",t:"Autópsia das Alternativas",d:"Correta ou armadilha? Diagnostique cada alternativa.",tip:"Seção 2.7 da apostila"},
+{id:"f5",n:"Prova final",t:"O Esqueleto do TEAP",d:"Mini-simulado: 1 texto, 10 questões, 25 minutos.",tip:"Capítulos 4 e 6 da apostila",boss:1}];
+
+/* ================= ESTADO ================= */
+const KEY="rumoTEAP_v1";
+let S={xp:0,best:{},open:false,boss:null};
+try{const v=localStorage.getItem(KEY);if(v)S=Object.assign(S,JSON.parse(v))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const app=$("app");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const starsFor=p=>p>=90?3:p>=70?2:p>=50?1:0;
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+let timerId=null;const stopTimer=()=>{if(timerId){clearInterval(timerId);timerId=null}};
+function hud(){ $("xp").textContent=S.xp; const t=PHASES.reduce((a,p)=>a+starsFor(S.best[p.id]||0),0); $("starsTop").textContent="★ "+t+"/15"; }
+function unlocked(i){ if(S.open||i===0)return true; return starsFor(S.best[PHASES[i-1].id]||0)>=1; }
+const skull=(w)=>`<svg width="${w}" height="${w}" viewBox="0 0 200 200" aria-hidden="true"><use href="#skull"/></svg>`;
+
+/* ================= MAPA ================= */
+function home(){
+  stopTimer(); hud();
+  const done=PHASES.filter(p=>S.best[p.id]!=null).length;
+  const msg=done===0?"Olá! Eu sou o Dr. Ossos. Neste laboratório, cada sala treina uma habilidade do TEAP. Comece pela Sala 1. Para abrir a próxima sala, faça pelo menos 50% de acertos.":
+    done<5?"Bom trabalho! Siga para a próxima sala. Você pode repetir qualquer sala para ganhar mais estrelas.":"Você completou todas as salas! Veja o seu diagnóstico e repita as salas mais fracas.";
+  app.innerHTML=`<section class="hero"><div><h1>Rumo ao <span>TEAP</span></h1>
+  <p>Um jogo para treinar a leitura de textos acadêmicos em inglês da área da saúde, no formato do TEAP 2026.</p>
+  <div class="bubble">${msg}</div></div>
+  <svg class="mascot" viewBox="0 0 200 230" role="img" aria-label="Dr. Ossos, o esqueleto guia">
+   <ellipse cx="100" cy="218" rx="62" ry="9" fill="#000" opacity=".35"/>
+   <g><path d="M100 18c-45 0-76 30-76 72 0 22 9 38 22 48v4h108v-4c13-10 22-26 22-48 0-42-31-72-76-72z" fill="#efe6d2"/>
+   <path d="M100 18c-45 0-76 30-76 72 0 6 1 12 2 17 8-38 38-62 74-62s66 24 74 62c1-5 2-11 2-17 0-42-31-72-76-72z" fill="#fff" opacity=".6"/>
+   <ellipse cx="68" cy="96" rx="22" ry="25" fill="#14161b"/><ellipse cx="132" cy="96" rx="22" ry="25" fill="#14161b"/>
+   <circle cx="74" cy="90" r="7" fill="#5fd6c8"/><circle cx="138" cy="90" r="7" fill="#5fd6c8"/>
+   <path d="M100 116l-11 20h22z" fill="#14161b"/>
+   <path d="M40 60c10-30 40-44 60-44s48 12 58 40l-14 4c-8-20-26-30-44-30s-38 10-46 34z" fill="#e5483f"/>
+   <rect x="92" y="22" width="16" height="16" rx="3" fill="#fff"/><rect x="98" y="25" width="4" height="10" fill="#e5483f"/><rect x="95" y="28" width="10" height="4" fill="#e5483f"/></g>
+   <g class="jaw"><path d="M46 142h108v20c0 10-8 18-18 18H64c-10 0-18-8-18-18z" fill="#e3d8c0"/>
+   <g fill="#14161b"><rect x="68" y="146" width="6" height="22" rx="3"/><rect x="86" y="146" width="6" height="22" rx="3"/><rect x="104" y="146" width="6" height="22" rx="3"/><rect x="122" y="146" width="6" height="22" rx="3"/></g></g>
+  </svg></section>
+  <section class="map">${PHASES.map((p,i)=>{const b=S.best[p.id];const u=unlocked(i);
+   return `<button class="door ${p.boss?"boss":""}" data-i="${i}" ${u?"":"disabled"} aria-label="${p.t}">
+   ${u?"":`<span class="lock">🔒 bloqueada</span>`}
+   <span class="n">${p.n}</span>${skull(34)}<h3>${p.t}</h3><p>${p.d}</p>
+   <span class="stars" style="color:var(--gold)">${starStr(starsFor(b||0))}${b!=null?` <small style="font-size:13px;color:var(--mute)">${b}%</small>`:""}</span></button>`}).join("")}</section>
+  <div class="row" style="margin-top:18px"><button id="diag" style="background:var(--xr);color:#14161b">Ver meu diagnóstico</button></div>
+  <footer class="foot"><span>Prof. Fernando Cavichiolle · Material independente, sem vínculo com a TESE Prime.</span>
+  <span class="row"><button id="teach">${S.open?"Bloquear salas":"Modo professor: abrir todas as salas"}</button><button id="reset">Zerar progresso</button></span></footer>`;
+  app.querySelectorAll(".door").forEach(d=>d.onclick=()=>start(+d.dataset.i));
+  $("diag").onclick=diag;
+  $("teach").onclick=()=>{S.open=!S.open;save();home()};
+  $("reset").onclick=e=>{const b=e.currentTarget;if(b.dataset.c){S={xp:0,best:{},open:false,boss:null};save();home()}else{b.dataset.c=1;b.textContent="Clique de novo para confirmar"}};
+  window.scrollTo(0,0);
+}
+function start(i){[f1,f2,f3,f4,f5][i]()}
+function shell(i,inner,progress,extra=""){
+  const p=PHASES[i];
+  app.innerHTML=`<div class="card"><div class="ph">${skull(38)}<h2>${p.t}</h2>${extra}<button id="quit">Mapa</button></div>
+  <div class="prog"><i style="width:${progress}%"></i></div><div id="body">${inner}</div></div>`;
+  $("quit").onclick=home; window.scrollTo(0,0);
+}
+function finish(i,correct,total,xpGain,reviewHtml=""){
+  stopTimer();
+  const pct=Math.round(correct/total*100), p=PHASES[i];
+  const prev=S.best[p.id]; if(prev==null||pct>prev)S.best[p.id]=pct;
+  S.xp+=xpGain; save(); hud();
+  const st=starsFor(pct);
+  const msg=st===3?"Excelente! Você está pronto para esta parte da prova.":st===2?"Muito bom! Repita a sala para conseguir 3 estrelas.":st===1?"Passou! A próxima sala está aberta, mas vale treinar mais.":"Ainda não foi. Estude o material indicado abaixo e tente de novo.";
+  app.innerHTML=`<div class="card res">${skull(70)}<h2 style="margin-top:6px">${p.t}</h2>
+  <div class="pct">${pct}%</div><div class="stars" style="color:var(--gold)">${starStr(st)}</div>
+  <p>${p.boss?correct+" de "+total+" pontos":correct+" de "+total+" acertos"} · +${xpGain} XP</p><p style="color:var(--mute)">${msg}<br>Para estudar: ${p.tip}.</p>
+  <div class="row" style="justify-content:center"><button id="again">Jogar de novo</button><button id="map" style="background:var(--red);color:#fff">Voltar ao mapa</button></div>
+  ${reviewHtml?`<div style="text-align:left;margin-top:22px">${reviewHtml}</div>`:""}</div>`;
+  $("again").onclick=()=>start(i); $("map").onclick=home; window.scrollTo(0,0);
+}
+
+/* ================= FASE 1: FALSOS AMIGOS ================= */
+function f1(){
+  const items=shuffle(FALSE_FRIENDS).slice(0,14); let k=0,ok=0,xp=0;
+  const show=()=>{
+    if(k>=items.length)return finish(0,ok,items.length,xp);
+    const [w,looks,mean,isFalse,ex]=items[k];
+    shell(0,`<p class="center" style="color:var(--mute);margin:0">Palavra ${k+1} de ${items.length}</p>
+    <div class="big">${w}</div><div class="looks">Parece <b>“${looks}”</b>. Significa isso?</div><div class="ex">${ex}</div>
+    <div class="opts two"><button class="opt center" data-a="0">✓ Significa isso</button><button class="opt center" data-a="1">${skull(18)} Falso amigo!</button></div><div id="fb"></div>`,k/items.length*100);
+    $("body").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const right=+b.dataset.a===isFalse; if(right){ok++;xp+=10}
+      $("body").querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.a===isFalse)x.classList.add("good")});
+      if(!right)b.classList.add("badx");
+      $("fb").innerHTML=`<div class="fb ${right?"ok":"no"}"><div class="t">${right?"Acertou!":"Errou!"}</div><b>${w}</b> = ${mean}${isFalse?" (falso cognato, não significa “"+looks+"”)":" (cognato verdadeiro)"}.</div><button class="next" id="nx">Próxima</button>`;
+      $("nx").onclick=()=>{k++;show()}; $("nx").focus();
+    });
+  }; show();
+}
+
+/* ================= FASE 2: CONECTIVOS ================= */
+function f2(){
+  const items=shuffle(CONNECTORS).slice(0,15); let k=0,ok=0,xp=0,combo=0; const T=9000;
+  const show=()=>{
+    stopTimer();
+    if(k>=items.length)return finish(1,ok,items.length,xp);
+    const [w,c,ex]=items[k]; const t0=Date.now(); let answered=false;
+    shell(1,`<div class="row" style="justify-content:space-between"><span style="color:var(--mute)">${k+1} / ${items.length}</span><span class="combo">${combo>1?"Combo x"+combo:""}</span></div>
+    <div class="prog timer" id="tm"><i style="width:100%"></i></div>
+    <div class="big">${w}</div><div class="ex">${ex}</div>
+    <div class="opts cats">${CATS.map((n,i)=>`<button class="opt center" data-c="${i}">${n}</button>`).join("")}</div><div id="fb"></div>`,k/items.length*100);
+    const answer=(ci,btn)=>{
+      if(answered)return; answered=true; stopTimer();
+      const right=ci===c; if(right){ok++;combo++;xp+=10+Math.min(combo,5)*2}else combo=0;
+      $("body").querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.c===c)x.classList.add("good")});
+      if(btn&&!right)btn.classList.add("badx");
+      $("fb").innerHTML=`<div class="fb ${right?"ok":"no"}"><div class="t">${right?"Isso!":ci<0?"Tempo esgotado!":"Não foi."}</div><b>${w}</b> indica <b>${CATS[c].toLowerCase()}</b>.</div>`;
+      setTimeout(()=>{k++;show()},right?900:1900);
+    };
+    $("body").querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.c,b));
+    timerId=setInterval(()=>{const left=Math.max(0,T-(Date.now()-t0));const bar=$("tm");if(!bar){stopTimer();return}
+      bar.firstElementChild.style.width=(left/T*100)+"%";bar.classList.toggle("low",left<3000);if(left<=0)answer(-1,null)},100);
+  }; show();
+}
+
+/* ================= FASE 3: RAIO-X DOS PRONOMES ================= */
+function f3(){
+  const items=shuffle(HUNT).slice(0,8); let k=0,score=0,xp=0;
+  const show=()=>{
+    if(k>=items.length)return finish(2,score,items.length,xp);
+    const [txt,exp]=items[k]; let tries=0,done=false;
+    const parts=txt.split(/(\[\[.+?\]\]|\{\{.+?\}\})/).filter(Boolean);
+    const html=parts.map(p=>{
+      if(p.startsWith("[["))return `<span class="pron">${p.slice(2,-2)}</span>`;
+      const ref=p.startsWith("{{"); const s=ref?p.slice(2,-2):p;
+      return s.split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?w:`<span class="w" data-r="${ref?1:0}" tabindex="0" role="button">${w}</span>`).join("");
+    }).join("");
+    const pr=(txt.match(/\[\[(.+?)\]\]/)||[])[1];
+    shell(2,`<p style="color:var(--mute);margin:0 0 8px">Trecho ${k+1} de ${items.length} · 2 tentativas</p>
+    <p class="stem">A que se refere <span class="pron">${pr}</span>? Clique na palavra do texto.</p>
+    <div class="passage" id="pas">${html}</div><div id="fb"></div>`,k/items.length*100);
+    const reveal=()=>$("pas").querySelectorAll('.w[data-r="1"]').forEach(x=>x.classList.add("hit"));
+    const click=w=>{
+      if(done||w.classList.contains("miss"))return;
+      if(w.dataset.r==="1"){done=true;const pts=tries===0?1:0.5;score+=pts;xp+=tries===0?15:7;reveal();
+        $("fb").innerHTML=`<div class="fb ok"><div class="t">${tries===0?"Na mosca!":"Acertou na segunda!"}</div>${exp}</div><button class="next" id="nx">Próximo</button>`;
+        $("nx").onclick=()=>{k++;show()};$("nx").focus();}
+      else{tries++;w.classList.add("miss");$("pas").classList.remove("shake");void $("pas").offsetWidth;$("pas").classList.add("shake");
+        if(tries>=2){done=true;reveal();$("fb").innerHTML=`<div class="fb no"><div class="t">Não foi desta vez</div>${exp}</div><button class="next" id="nx">Próximo</button>`;$("nx").onclick=()=>{k++;show()};$("nx").focus();}
+        else $("fb").innerHTML=`<div class="fb no"><div class="t">Tente de novo</div>Confira o número (singular/plural) e se é pessoa ou coisa. O termo mais próximo nem sempre é o certo.</div>`;}
+    };
+    $("pas").querySelectorAll(".w").forEach(w=>{w.onclick=()=>click(w);w.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();click(w)}}});
+  }; show();
+}
+
+/* ================= FASE 4: AUTÓPSIA ================= */
+function f4(){
+  const items=shuffle(AUTOPSY).slice(0,12); let k=0,ok=0,xp=0;
+  const show=()=>{
+    if(k>=items.length)return finish(3,ok,items.length,xp);
+    const [ex,st,code,exp]=items[k];
+    shell(3,`<p style="color:var(--mute);margin:0 0 8px">Caso ${k+1} de ${items.length}</p>
+    <div class="passage">${ex}</div><p class="stmt">${st}</p>
+    <p class="stem" style="margin-top:0">Diagnóstico: a alternativa está correta ou tem qual armadilha?</p>
+    <div class="opts cats">${TRAPS.map(([c,n,h])=>`<button class="opt" data-c="${c}"><span class="code">${n}</span><span class="code"><small>${h}</small></span></button>`).join("")}</div><div id="fb"></div>`,k/items.length*100);
+    $("body").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const right=b.dataset.c===code; if(right){ok++;xp+=12}
+      $("body").querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.c===code)x.classList.add("good")});
+      if(!right)b.classList.add("badx");
+      const nm=TRAPS.find(t=>t[0]===code)[1];
+      $("fb").innerHTML=`<div class="fb ${right?"ok":"no"}"><div class="t">${right?"Diagnóstico certo!":"Diagnóstico errado: era "+nm}</div>${exp}</div><button class="next" id="nx">Próximo caso</button>`;
+      $("nx").onclick=()=>{k++;show()};$("nx").focus();
+    });
+  }; show();
+}
+
+/* ================= FASE 5: CHEFÃO ================= */
+function excerpt(q){
+  const idx=q[2]==="all"?[0,1,2,3]:q[2], m=q[3];
+  return idx.map(i=>{let p=BOSS_TEXT[i];
+    if(m&&m.s&&p.includes(m.s))p=p.replace(m.s,`<span class="hl">${m.s}</span>`);
+    if(m&&m.w)p=p.replace(new RegExp("\\b"+m.w+"\\b"),`<span class="hlw">${m.w}</span>`);
+    return `<p>${i+1} - ${p}</p>`}).join("");
+}
+function f5(){
+  const Q=BOSS.map(q=>({q,ord:shuffle([0,1,2,3,4])})); const ans=Array(10).fill(null); let k=0; const T=25*60*1000, t0=Date.now();
+  const show=()=>{
+    const {q,ord}=Q[k];
+    shell(4,`<div class="row" style="justify-content:space-between;margin-bottom:6px"><span style="color:var(--mute)">QUESTION ${k+1} de 10 · ${q[1]} pontos</span><span class="pill" id="clock">25:00</span></div>
+    <div class="prog timer" id="tm"><i style="width:100%"></i></div>
+    <div class="passage">${excerpt(q)}</div>${k===0?`<div class="gl"><b>GLOSSARY</b><br>${GLOSS}</div>`:`<details class="gl"><summary>Glossary</summary>${GLOSS}</details>`}
+    <p class="stem">${q[4]} (${q[1]} points)</p>
+    <div class="opts">${ord.map((o,j)=>`<button class="opt ${ans[k]===o?"sel":""}" data-o="${o}">${"ABCDE"[j]}) ${q[5][o]}</button>`).join("")}</div>
+    <div class="row" style="margin-top:14px;justify-content:space-between"><button id="prev" ${k===0?"disabled":""}>← Anterior</button>
+    <span style="color:var(--mute);font-size:14px">${ans.filter(a=>a!==null).length}/10 respondidas</span>
+    <button id="nxt" style="background:var(--red);color:#fff">${k===9?"Entregar prova":"Próxima →"}</button></div>`,(k)/10*100,"");
+    $("body").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ans[k]=+b.dataset.o;$("body").querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel",x===b))});
+    $("prev").onclick=()=>{k--;show()};
+    $("nxt").onclick=e=>{if(k<9){k++;show();return}
+      const left=ans.filter(a=>a===null).length;const b=e.currentTarget;
+      if(left&&!b.dataset.c){b.dataset.c=1;b.textContent=`Faltam ${left}. Entregar mesmo assim?`;return}
+      end()};
+    tick();
+  };
+  const tick=()=>{const left=Math.max(0,T-(Date.now()-t0));const c=$("clock"),bar=$("tm");if(!c)return;
+    const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);c.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+    bar.firstElementChild.style.width=(left/T*100)+"%";bar.classList.toggle("low",left<180000);if(left<=0)end()};
+  stopTimer(); timerId=setInterval(tick,500);
+  const end=()=>{
+    stopTimer();
+    let pts=0;const byType={};
+    const rev=Q.map(({q,ord},i)=>{const right=ans[i]===0;if(right)pts+=q[1];
+      byType[q[0]]=byType[q[0]]||{p:0,t:0};byType[q[0]].t+=q[1];if(right)byType[q[0]].p+=q[1];
+      const mine=ans[i]===null?"em branco":"ABCDE"[ord.indexOf(ans[i])];const corr="ABCDE"[ord.indexOf(0)];
+      return `<div class="rev" style="border-left:5px solid var(--${right?"ok":"bad"})"><div class="h">QUESTION ${i+1} (${q[0]}, ${q[1]} pts): ${right?"acertou":"errou"} · sua resposta ${mine}, correta ${corr}</div><div><i>${q[5][0]}</i></div><div style="color:var(--mute)">${q[6]}</div></div>`}).join("");
+    S.boss=byType; save();
+    const tbl=`<h3 style="font-size:18px">Pontos por tipo de questão</h3><table class="tbl"><tr><th>Tipo</th><th>Pontos</th><th style="width:40%"></th></tr>${Object.entries(byType).map(([t,v])=>`<tr><td>${t}</td><td class="r">${v.p}/${v.t}</td><td><div class="bar"><i style="width:${v.p/v.t*100}%"></i></div></td></tr>`).join("")}<tr><th>Total</th><th class="r">${pts}/50</th><th></th></tr></table><h3 style="font-size:18px">Correção comentada</h3>`;
+    finish(4,pts,50,pts*3,tbl+rev);
+  };
+  show();
+}
+
+/* ================= DIAGNÓSTICO ================= */
+function diag(){
+  stopTimer();
+  const rows=PHASES.map(p=>{const b=S.best[p.id];return `<tr><td><b>${p.t}</b><br><span style="color:var(--mute);font-size:13px">${p.tip}</span></td><td class="r">${b==null?"—":b+"%"}</td><td><div class="bar"><i style="width:${b||0}%"></i></div></td><td class="r" style="color:var(--gold)">${starStr(starsFor(b||0))}</td></tr>`}).join("");
+  const played=PHASES.filter(p=>S.best[p.id]!=null);
+  const weak=played.slice().sort((a,b)=>S.best[a.id]-S.best[b.id])[0];
+  let bossT="";
+  if(S.boss){const w=Object.entries(S.boss).sort((a,b)=>a[1].p/a[1].t-b[1].p/b[1].t);
+    bossT=`<h3 style="font-size:18px;margin-top:18px">Última prova final, por tipo de questão</h3><table class="tbl">${w.map(([t,v])=>`<tr><td>${t}</td><td class="r">${v.p}/${v.t}</td><td><div class="bar"><i style="width:${v.p/v.t*100}%"></i></div></td></tr>`).join("")}</table>
+    <p>Tipo que mais precisa de atenção: <b>${w[0][0]}</b>.</p>`}
+  app.innerHTML=`<div class="card"><div class="ph">${skull(38)}<h2>Meu diagnóstico</h2><button id="quit">Mapa</button></div>
+  ${played.length?`<p>Seu ponto mais fraco até agora: <b>${weak.t}</b> (${S.best[weak.id]}%). Estude: ${weak.tip}. Depois, repita a sala.</p>`:`<p>Você ainda não jogou nenhuma sala. Comece pela Sala 1!</p>`}
+  <table class="tbl stack"><thead><tr><th>Sala</th><th>Melhor</th><th style="width:30%">Progresso</th><th>Estrelas</th></tr></thead>${rows}</table>${bossT}
+  <p style="color:var(--mute);font-size:14px">XP total: ${S.xp}. O progresso fica salvo neste navegador e neste aparelho.</p></div>`;
+  $("quit").onclick=home;
+}
+$("home").onclick=home;
+home();
+}
+</script>
+</body>
+</html>
