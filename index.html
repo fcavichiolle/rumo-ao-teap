@@ -161,6 +161,7 @@ textarea{min-height:76px;resize:vertical}
   <button class="logo" id="home" aria-label="Voltar ao mapa"><svg width="30" height="30" viewBox="0 0 200 200"><use href="#skull"/></svg><span>Rumo ao TEAP</span></button>
   <nav class="nav" id="nav"><button id="navMap">Mapa</button><button id="navVoc">Vocabulário</button></nav>
   <div class="sp"></div>
+  <div class="pill" id="cloud" style="display:none;font-size:12px"></div>
   <div class="pill" id="xpPill">XP <b id="xp">0</b></div>
   <div class="pill" id="starsTop">★ 0/15</div>
   <button class="who" id="who" aria-label="Trocar aluno"></button>
@@ -392,7 +393,7 @@ try{const v=localStorage.getItem(KEY);if(v)DB=Object.assign(DB,JSON.parse(v))}ca
 let legacy=null;try{const v=localStorage.getItem("rumoTEAP_v1");if(v)legacy=JSON.parse(v)}catch(e){}
 const blank=()=>({name:"",av:"enf",xp:0,best:{},open:false,boss:null,known:{},cards:[]});
 let S=DB.cur&&DB.profiles[DB.cur]?Object.assign(blank(),DB.profiles[DB.cur]):null;
-const save=()=>{if(S&&DB.cur)DB.profiles[DB.cur]=S;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const save=()=>{if(S&&DB.cur)DB.profiles[DB.cur]=S;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){};cloudSave()};
 const $=id=>document.getElementById(id);
 const app=$("app");
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -621,8 +622,95 @@ function diag(){
   $("quit").onclick=home;
 }
 
-/* ================= ENTRADA ================= */
+
+/* ================= NUVEM (Firebase) ================= */
+const FB_CFG={apiKey:"AIzaSyBUePbE0VWzSy4NQGURhLQsx4dpSd1FhWs",authDomain:"rumo-ao-teap.firebaseapp.com",projectId:"rumo-ao-teap",storageBucket:"rumo-ao-teap.firebasestorage.app",messagingSenderId:"785629559441",appId:"1:785629559441:web:c721f1e9d94275af109d30"};
+const FBV="10.12.2";
+let fb=null, cloudUid=null, cloudTimer=null;
+const slugOf=n=>n.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const mailOf=n=>slugOf(n)+"@alunos.rumoaoteap.app";
+const passOf=p=>"rumoTEAP-"+p;
+function fbInit(){
+  if(fb)return Promise.resolve(true);
+  const u="https://www.gstatic.com/firebasejs/"+FBV+"/";
+  return Promise.all([import(u+"firebase-app.js"),import(u+"firebase-auth.js"),import(u+"firebase-firestore.js")]).then(([ap,au,fs])=>{
+    const app=ap.initializeApp(FB_CFG); fb={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)}; return true;
+  }).catch(e=>{console.warn("Firebase indisponível",e);fb=null;return false});
+}
+function setCloud(t){const c=$("cloud");if(c){c.textContent=t;c.style.display=t?"":"none"}}
+function cloudSave(now){
+  if(!fb||!cloudUid||!S)return;
+  clearTimeout(cloudTimer); setCloud("☁ salvando…");
+  const run=()=>fb.fs.setDoc(fb.fs.doc(fb.db,"alunos",cloudUid),{name:S.name,av:S.av,xp:S.xp,data:JSON.stringify(S),updatedAt:fb.fs.serverTimestamp()},{merge:true})
+    .then(()=>setCloud("☁ salvo")).catch(()=>setCloud("⚠ não salvou"));
+  if(now)return run(); cloudTimer=setTimeout(run,1200);
+}
+function cloudLoad(user){
+  cloudUid=user.uid; DB.cur="cloud:"+user.uid;
+  return fb.fs.getDoc(fb.fs.doc(fb.db,"alunos",user.uid)).then(snap=>{
+    let d=null; if(snap.exists()){try{d=JSON.parse(snap.data().data)}catch(e){}}
+    S=Object.assign(blank(),d||DB.profiles[DB.cur]||{name:user.displayName||"Aluno"});
+    save(); setCloud("☁ salvo"); home();
+  });
+}
+const ERR={"auth/invalid-credential":"Nome ou PIN incorretos.","auth/wrong-password":"Nome ou PIN incorretos.","auth/user-not-found":"Não encontramos esse nome. Confira ou crie uma conta.","auth/invalid-login-credentials":"Nome ou PIN incorretos.","auth/email-already-in-use":"Esse nome já está em uso. Se a conta é sua, use “Entrar”. Se não, escolha outro nome (ex.: com o sobrenome).","auth/too-many-requests":"Muitas tentativas. Espere alguns minutos e tente de novo.","auth/network-request-failed":"Sem conexão com a internet."};
+let lmode="in";
 function login(){
+  if(!fb)return loginLocal();
+  stopTimer(); S=null; hud(); setCloud(""); window.scrollTo(0,0); let sel=AV[0].id;
+  const create=lmode==="up";
+  app.innerHTML=`<div class="card login"><div class="ph">${skull(42)}<h2>${create?"Criar minha conta":"Entrar no laboratório"}</h2></div>
+  <div class="chips"><button class="chip ${!create?"on":""}" id="mIn">Já tenho conta</button><button class="chip ${create?"on":""}" id="mUp">Criar conta</button></div>
+  <label class="lbl" for="nm">Seu nome de usuário</label><input type="text" id="nm" maxlength="24" autocomplete="username" placeholder="ex.: Rafael Souza">
+  <label class="lbl" for="pin">PIN de 4 números</label><input type="text" id="pin" inputmode="numeric" maxlength="4" autocomplete="${create?"new-password":"current-password"}" placeholder="••••" style="-webkit-text-security:disc;letter-spacing:6px;max-width:180px">
+  ${create?`<span class="lbl">Escolha sua caveira</span><div class="avs" role="radiogroup" aria-label="Personagem">${AV.map((a,i)=>`<button class="av ${i===0?"on":""}" data-a="${a.id}" role="radio" aria-checked="${i===0}">${skullSVG(a.id,72)}<span>${a.n}</span></button>`).join("")}</div>`:""}
+  <p class="err" id="err"></p><button class="next" id="go">${create?"Criar conta e entrar":"Entrar"}</button>
+  <p class="note">${create?"Anote o seu nome de usuário e o PIN: você vai usar os dois para entrar em qualquer aparelho. O progresso fica salvo na nuvem.":"Entre com o mesmo nome e PIN em qualquer aparelho para continuar de onde parou."}</p></div>`;
+  $("mIn").onclick=()=>{lmode="in";login()}; $("mUp").onclick=()=>{lmode="up";login()};
+  app.querySelectorAll(".av").forEach(b=>b.onclick=()=>{sel=b.dataset.a;app.querySelectorAll(".av").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-checked",x===b)})});
+  $("pin").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)};
+  const go=()=>{
+    const name=$("nm").value.trim().replace(/\s+/g," "), pin=$("pin").value, err=$("err");
+    if(slugOf(name).length<3){err.textContent="Digite um nome com pelo menos 3 letras.";$("nm").focus();return}
+    if(!/^\d{4}$/.test(pin)){err.textContent="O PIN precisa ter 4 números.";$("pin").focus();return}
+    const b=$("go"); b.disabled=true; b.textContent="Aguarde…"; err.textContent="";
+    const fail=e=>{b.disabled=false;b.textContent=create?"Criar conta e entrar":"Entrar";err.textContent=ERR[e.code]||"Não foi possível entrar ("+(e.code||e.message)+")."};
+    if(create){
+      fb.au.createUserWithEmailAndPassword(fb.auth,mailOf(name),passOf(pin)).then(cred=>{
+        const local=Object.values(DB.profiles).find(p=>p.name&&keyOf(p.name)===keyOf(name));
+        S=Object.assign(blank(),local||{},{name,av:sel});
+        if(!local&&legacy){S.xp=legacy.xp||0;S.best=legacy.best||{};S.boss=legacy.boss||null;legacy=null;try{localStorage.removeItem("rumoTEAP_v1")}catch(e){}}
+        cloudUid=cred.user.uid; DB.cur="cloud:"+cloudUid; save(); cloudSave(true); home();
+      }).catch(fail);
+    }else{
+      fb.au.signInWithEmailAndPassword(fb.auth,mailOf(name),passOf(pin)).then(cred=>cloudLoad(cred.user)).catch(fail);
+    }
+  };
+  $("go").onclick=go; $("pin").onkeydown=e=>{if(e.key==="Enter")go()}; $("nm").onkeydown=e=>{if(e.key==="Enter")$("pin").focus()};
+}
+function account(){
+  if(!S)return login();
+  stopTimer(); hud(); setNav(""); window.scrollTo(0,0);
+  app.innerHTML=`<div class="card login"><div class="ph">${skullSVG(S.av,48)}<h2>${esc(S.name)}</h2><button id="quit">Mapa</button></div>
+  <p>${S.xp} XP · ${cloudUid?"progresso salvo na nuvem":"progresso salvo só neste aparelho"}</p>
+  <span class="lbl">Trocar de caveira</span><div class="avs">${AV.map(a=>`<button class="av ${a.id===S.av?"on":""}" data-a="${a.id}">${skullSVG(a.id,64)}<span>${a.n}</span></button>`).join("")}</div>
+  <button class="next" id="out" style="background:var(--panel2);color:var(--ink)">${cloudUid?"Sair da conta":"Trocar de aluno"}</button></div>`;
+  $("quit").onclick=home;
+  app.querySelectorAll(".av").forEach(b=>b.onclick=()=>{S.av=b.dataset.a;save();account()});
+  $("out").onclick=()=>{ if(cloudUid){cloudSave(true);const u=cloudUid;cloudUid=null;fb.au.signOut(fb.auth).finally(()=>{S=null;DB.cur=null;save();lmode="in";login()})} else {S=null;DB.cur=null;save();loginLocal()} };
+}
+function boot(){
+  app.innerHTML=`<div class="card login center">${skull(60)}<p>Abrindo o laboratório…</p></div>`;
+  fbInit().then(ok=>{
+    if(!ok||!FB_CFG.apiKey){fb=null; return S?home():loginLocal()}
+    let first=true;
+    fb.au.onAuthStateChanged(fb.auth,user=>{ if(!first)return; first=false;
+      if(user)cloudLoad(user).catch(()=>{S=null;login()}); else {S=null;DB.cur=null;login()} });
+  });
+}
+
+/* ================= ENTRADA ================= */
+function loginLocal(){
   stopTimer(); hud(); window.scrollTo(0,0);
   const profs=Object.entries(DB.profiles); let sel=AV[0].id;
   app.innerHTML=`<div class="card login"><div class="ph">${skull(42)}<h2>Quem vai estudar hoje?</h2></div>
@@ -708,9 +796,9 @@ function grid(shuffleIt){
       S.cards=S.cards.filter(c=>c.id!==b.dataset.id);delete S.known[k];save();grid()};
   });
 }
-$("navMap").onclick=home; $("navVoc").onclick=vocab; $("who").onclick=login;
-$("home").onclick=home;
-home();
+$("navMap").onclick=home; $("navVoc").onclick=vocab; $("who").onclick=account;
+$("home").onclick=()=>S?home():login();
+boot();
 }
 </script>
 </body>
